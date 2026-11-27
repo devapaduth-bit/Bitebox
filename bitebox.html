@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11100f">
+<title>BiteBox — Good Food, Great Mood</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Pacifico&display=swap');
+
+:root {
+  --orange:#ff6900; --red:#ff4038; --ink:#201d1b;
+  --muted:#6c6966; --cream:#fff7f1; --line:#eee9e5;
+  --shadow:0 12px 32px #24180f12;
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:82px; }
+body { margin:0; color:var(--ink); font-family:'DM Sans',Arial,sans-serif; }
+a { color:inherit; text-decoration:none; }
+button,input,textarea { font:inherit; }
+button { cursor:pointer; }
+.wrap { width:min(1200px,calc(100% - 48px)); margin:auto; }
+
+.topbar { height:78px; background:#111; color:white; position:sticky; top:0; z-index:10; }
+.nav { height:100%; display:flex; align-items:center; justify-content:space-between; }
+.brand { font-size:37px; font-weight:800; font-style:italic; letter-spacing:-2px; color:#fff; }
+.brand span { color:var(--orange); }
+.brand small { font-size:16px; vertical-align:top; color:var(--orange); }
+.navlinks { display:flex; align-items:center; gap:34px; font-weight:600; }
+.navlinks a:hover,.navlinks a.active { color:var(--orange); }
+.cart-button { border:0; background:none; color:var(--orange); font-size:22px; position:relative; }
+.cart-count { position:absolute; top:-9px; right:-10px; background:var(--red); color:#fff; border-radius:50%; font-size:11px; min-width:18px; height:18px; display:grid; place-items:center; }
+.menu-toggle { display:none; background:none; border:0; color:white; font-size:26px; }
+
+.hero {
+  min-height:550px;
+  background:linear-gradient(90deg,#0e0d0c 0%,#0e0d0cdc 40%,#0e0d0c20 100%),url('https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=2000&q=85') center/cover;
+  display:flex; align-items:center; color:#fff;
+}
+.hero-copy { max-width:610px; padding:76px 0; }
+.eyebrow { color:var(--orange); font-family:Pacifico,cursive; font-size:23px; }
+.hero h1 { font-size:clamp(42px,6vw,72px); line-height:1.04; letter-spacing:-2px; margin:12px 0 20px; }
+.hero h1 em { font-style:normal; color:#ffad00; }
+.hero p { font-size:18px; line-height:1.7; color:#eee; max-width:500px; }
+.actions { display:flex; gap:14px; margin-top:28px; }
+.btn { border:0; border-radius:8px; padding:14px 24px; font-weight:700; background:var(--red); color:#fff; display:inline-flex; justify-content:center; align-items:center; transition:.2s; }
+.btn:hover { transform:translateY(-2px); filter:brightness(.95); }
+.btn.outline { background:transparent; border:1px solid white; }
+.btn.orange { background:var(--orange); }
+
+section { padding:78px 0; }
+.section-head { text-align:center; margin:0 auto 42px; }
+.section-head h2 { font-size:clamp(32px,4vw,48px); margin:7px 0 12px; letter-spacing:-1.2px; }
+.rule { width:62px; height:4px; background:var(--orange); margin:15px auto; }
+.section-head p { color:var(--muted); margin:0; }
+
+.benefits { padding:52px 0; background:#fff; }
+.benefit-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:22px; }
+.benefit { display:flex; gap:15px; padding:16px; border-right:1px solid var(--line); }
+.benefit:last-child { border:0; }
+.icon { width:52px; height:52px; border-radius:50%; display:grid; place-items:center; background:#fff0e4; color:var(--orange); font-size:24px; flex:none; }
+.benefit h3 { margin:0 0 7px; font-size:18px; }
+.benefit p { margin:0; color:var(--muted); font-size:14px; line-height:1.55; }
+
+.categories { background:#fffaf7; }
+.category-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:20px; }
+.category { border:0; background:transparent; text-align:center; color:var(--ink); font-size:19px; font-weight:700; }
+.category img { width:132px; height:132px; border-radius:50%; object-fit:cover; display:block; margin:0 auto 14px; border:7px solid #fff; box-shadow:var(--shadow); transition:.2s; }
+.category:hover img { transform:scale(1.05); }
+
+.dish-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:22px; }
+.dish { border-radius:15px; overflow:hidden; background:#fff; box-shadow:var(--shadow); border:1px solid #f0eeec; }
+.dish-img { height:205px; position:relative; }
+.dish-img img { width:100%; height:100%; object-fit:cover; }
+.badge { position:absolute; top:12px; left:12px; background:var(--red); color:white; border-radius:30px; padding:6px 12px; font-size:12px; font-weight:700; }
+.dish-info { padding:18px; }
+.dish-info h3 { font-size:19px; margin:0 0 10px; }
+.rating { color:#ffad00; font-size:16px; }
+.rating span { color:var(--muted); font-size:13px; margin-left:4px; }
+.dish-bottom { display:flex; align-items:center; justify-content:space-between; margin:12px 0; }
+.price { font-weight:800; font-size:21px; }
+.add { width:100%; border:1px solid var(--red); color:var(--red); background:white; border-radius:8px; padding:11px; font-weight:700; }
+.add:hover { background:var(--red); color:white; }
+
+.offer { padding:28px 0; }
+.offer-box {
+  border-radius:22px; padding:48px 6%; color:white;
+  background:linear-gradient(90deg,#100e0c 0%,#100e0ceb 43%,#100e0c38),url('https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=1800&q=85') center/cover;
+  min-height:270px; display:flex; align-items:center;
+}
+.offer h2 { font-size:clamp(30px,4vw,48px); margin:0 0 12px; }
+.offer h2 span,.offer strong { color:#ffb000; }
+.offer p { font-size:19px; margin:8px 0; }
+
+.story-grid { display:grid; grid-template-columns:1fr 1fr; gap:55px; align-items:center; }
+.story-grid img { width:100%; height:440px; object-fit:cover; border-radius:18px; box-shadow:var(--shadow); }
+.story-grid h2 { font-size:clamp(34px,4vw,48px); margin:12px 0 20px; }
+.story-grid h2 span { color:var(--orange); font-family:Pacifico,cursive; font-weight:400; }
+.story-grid p { color:var(--muted); line-height:1.8; font-size:17px; }
+.values { display:flex; gap:22px; margin-top:28px; flex-wrap:wrap; }
+.value { font-weight:700; }
+.value span { color:var(--orange); margin-right:7px; }
+
+.stats { background:#1d1b1a; color:white; border-radius:20px; display:grid; grid-template-columns:repeat(4,1fr); overflow:hidden; }
+.stat { text-align:center; padding:34px 15px; border-right:1px solid #ffffff22; }
+.stat:last-child { border:0; }
+.stat b { display:block; color:var(--orange); font-size:38px; }
+.stat span { color:#ddd; }
+
+.chefs { background:#fffaf7; }
+.chef-grid,.review-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+.chef,.review { border-radius:16px; background:white; box-shadow:var(--shadow); overflow:hidden; text-align:center; padding-bottom:22px; }
+.chef img { width:100%; height:270px; object-fit:cover; }
+.chef h3 { margin:17px 0 4px; }
+.chef strong { color:var(--orange); }
+.chef p { color:var(--muted); padding:0 20px; line-height:1.5; }
+.review { padding:25px; text-align:left; }
+.quote { color:var(--red); font-size:36px; line-height:1; }
+.review p { color:#46413e; line-height:1.65; }
+.review b { display:block; margin-top:18px; }
+
+.newsletter { background:linear-gradient(110deg,#ff493b,#db292c); color:#fff; padding:34px 0; }
+.news-inner { display:flex; align-items:center; justify-content:space-between; gap:30px; }
+.news-inner h2 { font-size:30px; margin:0 0 4px; }
+.news-inner p { margin:0; }
+.subscribe { display:flex; width:min(500px,50%); }
+.subscribe input { min-width:0; flex:1; padding:14px; border:0; border-radius:7px 0 0 7px; }
+.subscribe button { border:0; background:#171615; color:#fff; padding:0 20px; border-radius:0 7px 7px 0; font-weight:700; }
+
+
+.contact-panel {
+  display:grid; grid-template-columns:.85fr 1.15fr; gap:54px;
+  background:#fff8f3; border:1px solid #ffe3d3; border-radius:22px; padding:42px 44px;
+}
+.contact-panel h3 { font-size:25px; margin:0 0 12px; }
+.contact-panel .subrule { width:48px; height:3px; background:var(--orange); margin:0 0 24px; }
+.hours { display:grid; gap:18px; margin-bottom:38px; }
+.hours-row { display:flex; justify-content:space-between; gap:16px; color:#5d5752; }
+.hours-row strong { color:var(--ink); white-space:nowrap; }
+.event-card { display:flex; align-items:center; gap:18px; padding:22px; background:#fff2e9; border:1px solid #fff; border-radius:16px; }
+.event-card .icon { width:58px; height:58px; }
+.event-card h4 { font-size:18px; margin:0 0 7px; }
+.event-card p { color:var(--muted); line-height:1.5; margin:0 0 13px; }
+.event-card .btn { padding:10px 20px; border-radius:30px; }
+.contact-form { margin:0; padding:0; background:transparent; border-radius:0; }
+.contact-form h3 { margin:0 0 12px; }
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.form-grid input,.form-grid textarea { padding:14px; border:1px solid #e7dfd9; border-radius:7px; background:white; min-height:52px; }
+.form-grid textarea { grid-column:1/-1; min-height:132px; resize:vertical; }
+.contact-form .btn { min-height:52px; }
+.map { height:300px; border:0; width:100%; border-radius:16px; margin-top:30px; background:#eee; }
+
+.footer { background:#111; color:#eee; padding:52px 0 20px; }
+.footer-grid { display:grid; grid-template-columns:1.3fr 1fr 1fr 1.2fr; gap:34px; }
+.footer h3 { color:white; }
+.footer p,.footer a { color:#ccc; line-height:1.8; }
+.footer a { display:block; }
+.copyright { border-top:1px solid #ffffff20; margin-top:35px; padding-top:18px; text-align:center; color:#aaa; }
+
+.cart-panel { position:fixed; inset:0 0 0 auto; width:min(420px,100%); background:white; z-index:30; box-shadow:-10px 0 40px #0002; padding:24px; transform:translateX(105%); transition:.25s; overflow:auto; }
+.cart-panel.open { transform:none; }
+.cart-head { display:flex; justify-content:space-between; align-items:center; }
+.cart-head button { border:0; background:none; font-size:25px; }
+.cart-row { display:grid; grid-template-columns:62px 1fr auto; align-items:center; gap:12px; padding:15px 0; border-bottom:1px solid var(--line); }
+.cart-row img { width:62px; height:55px; object-fit:cover; border-radius:8px; }
+.cart-row small { display:block; color:var(--muted); margin-top:4px; }
+.qty { display:flex; align-items:center; gap:8px; }
+.qty button { border:1px solid var(--line); background:#fff; border-radius:5px; width:27px; height:27px; }
+.cart-total { display:flex; justify-content:space-between; font-weight:800; font-size:20px; margin:24px 0; }
+.shade { position:fixed; inset:0; background:#0007; z-index:20; display:none; }
+.shade.show { display:block; }
+.toast { position:fixed; bottom:24px; left:50%; transform:translate(-50%,100px); background:#171615; color:white; padding:12px 20px; border-radius:9px; z-index:40; transition:.25s; }
+.toast.show { transform:translate(-50%,0); }
+
+@media(max-width:900px) {
+  .benefit-grid { grid-template-columns:repeat(2,1fr); }
+  .benefit:nth-child(2) { border:0; }
+  .dish-grid { grid-template-columns:repeat(2,1fr); }
+  .contact-grid { grid-template-columns:repeat(2,1fr); }
+  .footer-grid { grid-template-columns:repeat(2,1fr); }
+  .story-grid { gap:30px; }
+  .story-grid img { height:360px; }
+  .contact-panel { grid-template-columns:1fr; gap:34px; }
+}
+@media(max-width:640px) {
+  .wrap { width:min(100% - 32px,1200px); }
+  .topbar { height:68px; }
+  .brand { font-size:31px; }
+  .menu-toggle { display:block; }
+  .navlinks { display:none; position:absolute; top:68px; left:0; right:0; padding:20px; background:#111; flex-direction:column; gap:18px; }
+  .navlinks.open { display:flex; }
+  .hero { min-height:540px; background-position:62% center; }
+  .hero-copy { padding:55px 0; }
+  .hero h1 { font-size:44px; }
+  .hero p { font-size:16px; }
+  .actions { flex-wrap:wrap; }
+  .btn { padding:13px 18px; }
+  section { padding:58px 0; }
+  .benefit-grid { grid-template-columns:1fr; }
+  .benefit { border:0; border-bottom:1px solid var(--line); }
+  .category-grid { grid-template-columns:repeat(2,1fr); row-gap:25px; }
+  .category img { width:110px; height:110px; }
+  .dish-grid { grid-template-columns:1fr; }
+  .dish-img { height:230px; }
+  .offer-box { padding:34px 25px; min-height:280px; background-position:60% center; }
+  .story-grid { grid-template-columns:1fr; }
+  .story-grid img { height:300px; }
+  .stats { grid-template-columns:repeat(2,1fr); }
+  .stat:nth-child(2) { border-right:0; }
+  .stat:nth-child(-n+2) { border-bottom:1px solid #ffffff22; }
+  .chef-grid,.review-grid { grid-template-columns:1fr; }
+  .news-inner { align-items:flex-start; flex-direction:column; }
+  .subscribe { width:100%; }
+  .form-grid { grid-template-columns:1fr; }
+  .form-grid textarea { grid-column:auto; }
+  .contact-panel { padding:25px 20px; gap:30px; }
+  .hours-row { font-size:14px; }
+  .event-card { align-items:flex-start; padding:17px; }
+  .event-card .icon { width:48px; height:48px; }
+  .contact-form { padding:0; }
+  .footer-grid { grid-template-columns:1fr 1fr; gap:22px; }
+  .footer-grid>div:first-child { grid-column:1/-1; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap nav">
+    <a class="brand" href="#home"><small>♨</small> Bite<span>Box</span></a>
+    <button class="menu-toggle" aria-label="Open menu" onclick="document.querySelector('.navlinks').classList.toggle('open')">☰</button>
+    <nav class="navlinks">
+      <a class="active" href="#home">Home</a>
+      <a href="#menu">Menu</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <button class="cart-button" aria-label="Open cart" onclick="toggleCart(true)">🛒 <span class="cart-count" id="cartCount">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="home">
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="eyebrow">Good Food, Great Mood</div>
+        <h1>Delicious Food<br>Delivered To Your<br><em>Doorstep</em></h1>
+        <p>Fresh ingredients, delicious recipes, and fast delivery — all in one place.</p>
+        <div class="actions">
+          <a class="btn" href="#menu">Order Now</a>
+          <a class="btn outline" href="#menu">Explore Menu</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="benefits">
+    <div class="wrap benefit-grid">
+      <article class="benefit"><div class="icon">✦</div><div><h3>Fresh Ingredients</h3><p>Every meal is prepared with fresh vegetables and premium quality ingredients.</p></div></article>
+      <article class="benefit"><div class="icon">🛵</div><div><h3>Fast Delivery</h3><p>Your favorite meals delivered quickly to your doorstep.</p></div></article>
+      <article class="benefit"><div class="icon">♨</div><div><h3>Hygienic Kitchen</h3><p>Meals prepared with care under strict hygiene standards.</p></div></article>
+      <article class="benefit"><div class="icon">▣</div><div><h3>Easy Ordering</h3><p>Browse the menu and enjoy your meal with just a few clicks.</p></div></article>
+    </div>
+  </section>
+
+  <section class="categories">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Browse Categories</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="category-grid">
+        <a class="category" href="#menu"><img src="https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=400&q=80" alt="Pizza">Pizza</a>
+        <a class="category" href="#menu"><img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400&q=80" alt="Burger">Burger</a>
+        <a class="category" href="#menu"><img src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=400&q=80" alt="Pasta">Pasta</a>
+        <a class="category" href="#menu"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFLw_bSMIb9SOXs7DBMcY62-VHWCTZNHZeM5hWO4cpoQ&s=10" alt="Biryani">Biryani</a>
+        <a class="category" href="#menu"><img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=400&q=80" alt="Desserts">Desserts</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Made fresh for you</div>
+        <h2>Popular Dishes</h2>
+        <div class="rule"></div>
+        <p>Customer favorites, cooked with love.</p>
+      </div>
+      <div class="dish-grid" id="dishGrid"></div>
+    </div>
+  </section>
+
+  <section class="offer">
+    <div class="wrap">
+      <div class="offer-box">
+        <div>
+          <h2><span>Today's</span> Special Offer!</h2>
+          <p>Get <strong>20% OFF</strong> on all orders above ₹499</p>
+          <p>Use Code: <strong>BITE20</strong></p>
+          <a class="btn" href="#menu" style="margin-top:14px">Order Now</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap story-grid">
+      <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1000&q=85" alt="Warm restaurant interior">
+      <div>
+        <div class="eyebrow">Our Story</div>
+        <h2>Every Meal Has <span>A Story</span></h2>
+        <p>BiteBox was born out of a simple idea — to bring delicious, high-quality food to every food lover. What started as a small kitchen has become a place where people enjoy their favorite meals every day.</p>
+        <p>We believe in using fresh ingredients, authentic recipes, and lots of passion in everything we serve.</p>
+        <div class="values">
+          <div class="value"><span>✦</span>Fresh ingredients</div>
+          <div class="value"><span>♥</span>Made with passion</div>
+          <div class="value"><span>♧</span>Loved by many</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap stats">
+      <div class="stat"><b>100+</b><span>Menu Items</span></div>
+      <div class="stat"><b>50K+</b><span>Happy Customers</span></div>
+      <div class="stat"><b>25+</b><span>Expert Chefs</span></div>
+      <div class="stat"><b>4.8★</b><span>Customer Rating</span></div>
+    </div>
+  </section>
+
+  <section class="chefs">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Meet Our Chefs</div>
+        <h2>The People Behind the Flavor</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="chef-grid">
+        <article class="chef">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4CPoKD16Eplbktsl2JWxeR4i8eL_4Rcjbmas7Ty4pDw&s=10" alt="Chef Arjun">
+          <h3>Chef Neha Sharma</h3><strong>Head Chef</strong>
+          <p>Italian cuisine specialist with over 10 years of experience.</p>
+        </article>
+        <article class="chef">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqub0VLVopddK25l3wn8rr5N_idh3Krh8KpCoyQY8iIA&s=10" alt="Chef Neha">
+          <h3>Chef Arjun</h3><strong>Sous Chef</strong>
+          <p>Expert in continental cuisine with a creative touch.</p>
+        </article>
+        <article class="chef">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTGhBbX2UA0EMZ6wqOoEXbvJXxfoeQVxJvD-aK0tQBdgA&s=10" alt="Chef Rohan">
+          <h3>Chef Rohan Mehta</h3><strong>Pizza Specialist</strong>
+          <p>Bringing authentic flavors and craftsmanship to every bite.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <h2>What Our Customers Say</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="review-grid">
+        <article class="review"><div class="quote">“</div><p>Amazing food and super fast delivery. BiteBox is my go-to place every time!</p><b>Priya Sharma</b><div class="rating">★★★★★</div></article>
+        <article class="review"><div class="quote">“</div><p>The food quality is excellent and always fresh. Highly recommended!</p><b>Rahul Verma</b><div class="rating">★★★★★</div></article>
+        <article class="review"><div class="quote">“</div><p>Great taste, great service and very easy to order. Love it!</p><b>Anjali Mehta</b><div class="rating">★★★★★</div></article>
+      </div>
+    </div>
+  </section>
+
+  <div class="newsletter">
+    <div class="wrap news-inner">
+      <div><h2>Stay Updated!</h2><p>Subscribe for the latest offers and delicious updates.</p></div>
+      <form class="subscribe" onsubmit="event.preventDefault();toast('Thanks for subscribing!')">
+        <input type="email" placeholder="Enter your email" required>
+        <button>Subscribe</button>
+      </form>
+    </div>
+  </div>
+
+  
+  <section id="contact">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Get in touch</div>
+        <h2>We Are Here for You</h2>
+        <div class="rule"></div>
+      </div>
+
+      <div class="contact-panel">
+        <div class="hours-column">
+          <h3>Business Hours</h3>
+          <div class="subrule"></div>
+
+          <div class="hours">
+            <div class="hours-row"><span>Monday – Friday</span><strong>11:00 AM – 11:00 PM</strong></div>
+            <div class="hours-row"><span>Saturday</span><strong>10:00 AM – 12:00 AM</strong></div>
+            <div class="hours-row"><span>Sunday</span><strong>10:00 AM – 10:00 PM</strong></div>
+          </div>
+
+          <article class="event-card">
+            <div class="icon">▦</div>
+            <div>
+              <h4>Planning a special event?</h4>
+              <p>We also offer catering services for parties, events and corporate meetings.</p>
+              <a class="btn orange" href="mailto:support@bitebox.com">Contact Us</a>
+            </div>
+          </article>
+        </div>
+
+        <form class="contact-form" onsubmit="event.preventDefault();toast('Thanks! Your message is ready to send.')">
+          <h3>Send Us a Message</h3>
+          <div class="subrule"></div>
+          <div class="form-grid">
+            <input placeholder="Your Name" required>
+            <input type="email" placeholder="Your Email" required>
+            <input placeholder="Phone Number">
+            <input placeholder="Subject">
+            <textarea placeholder="Your Message" required></textarea>
+          </div>
+          <button class="btn orange" style="width:100%;margin-top:14px">Send Message ➤</button>
+        </form>
+      </div>
+
+      <iframe class="map" title="Map showing Mumbai" loading="lazy" src="https://maps.google.com/maps?q=Mumbai%20India&t=&z=12&ie=UTF8&iwloc=&output=embed"></iframe>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div><a class="brand" href="#home">Bite<span>Box</span></a><p>Delicious food delivered to your doorstep. Fresh, fast and tasty!</p></div>
+      <div><h3>Quick Links</h3><a href="#home">Home</a><a href="#menu">Menu</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+      <div><h3>Customer Service</h3><a href="#contact">Track Order</a><a href="#contact">FAQs</a><a href="#contact">Shipping Policy</a><a href="#contact">Terms & Conditions</a></div>
+      <div><h3>Contact Us</h3><p>☎ +91 98765 43210<br>✉ support@bitebox.com<br>⌖ 123 Food Street, Mumbai</p></div>
+    </div>
+    <div class="copyright">© 2026 BiteBox. All Rights Reserved.</div>
+  </div>
+</footer>
+
+<aside class="cart-panel" id="cartPanel">
+  <div class="cart-head">
+    <h2>Your Cart</h2>
+    <button aria-label="Close cart" onclick="toggleCart(false)">×</button>
+  </div>
+  <div id="cartItems"></div>
+  <div class="cart-total"><span>Total</span><span id="cartTotal">₹0</span></div>
+  <button class="btn orange" style="width:100%" onclick="checkout()">Proceed to Checkout</button>
+  <p style="text-align:center;color:var(--muted);font-size:13px">Secure checkout · Delivery ₹40</p>
+</aside>
+<div class="shade" id="shade" onclick="toggleCart(false)"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const dishes = [
+  {
+    name:'Margherita Pizza', price:249, count:120,
+    image:'https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=800&q=80',
+    tag:'Bestseller'
+  },
+  {
+    name:'Cheese Burger', price:199, count:98,
+    image:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80'
+  },
+  {
+    name:'Creamy Alfredo Pasta', price:229, count:85,
+    image:'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=800&q=80'
+  },
+  {
+    name:'Chicken Biryani', price:279, count:110,
+    image:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTtWQFgd3t1sPPSxlnk-0TT5KOM6GnliFxVKqudAMSTA&s=10',
+    tag:'Spicy'
+  }
+];
+
+let cart = {};
+const grid = document.getElementById('dishGrid');
+
+grid.innerHTML = dishes.map((dish,index) => `
+  <article class="dish">
+    <div class="dish-img">
+      <img src="₹{dish.image}" alt="₹{dish.name}" loading="lazy">
+      ${dish.tag ? `<span class="badge">₹{dish.tag}</span>` : ''}
+    </div>
+    <div class="dish-info">
+      <h3>${dish.name}</h3>
+      <div class="rating">★★★★★ <span>(₹{dish.count})</span></div>
+      <div class="dish-bottom"><span class="price">₹₹{dish.price}</span></div>
+      <button class="add" onclick="addToCart(₹{index})">＋ Add to Cart</button>
+    </div>
+  </article>
+`).join('');
+
+function addToCart(index) {
+  cart[index] = (cart[index] || 0) + 1;
+  renderCart();
+  toast(dishes[index].name + ' added to cart');
+}
+
+function renderCart() {
+  const entries = Object.entries(cart);
+
+  document.getElementById('cartCount').textContent =
+    entries.reduce((sum,[,quantity]) => sum + quantity,0);
+
+  document.getElementById('cartItems').innerHTML = entries.length
+    ? entries.map(([index,quantity]) => {
+        const dish = dishes[index];
+        return `
+          <div class="cart-row">
+            <img src="${dish.image}" alt="">
+            <div><b>${dish.name}</b><small>₹${dish.price} each</small></div>
+            <div class="qty">
+              <button onclick="changeQty(${index},-1)">−</button>
+              <b>${quantity}</b>
+              <button onclick="changeQty(${index},1)">+</button>
+            </div>
+          </div>`;
+      }).join('')
+    : '<p style="color:var(--muted);padding:25px 0">Your cart is empty. Add a dish to get started!</p>';
+
+  const subtotal = entries.reduce(
+    (sum,[index,quantity]) => sum + dishes[index].price * quantity,0
+  );
+  document.getElementById('cartTotal').textContent =
+    '₹' + (subtotal ? subtotal + 40 : 0);
+}
+
+function changeQty(index,delta) {
+  cart[index] += delta;
+  if (cart[index] <= 0) delete cart[index];
+  renderCart();
+}
+
+function toggleCart(open) {
+  document.getElementById('cartPanel').classList.toggle('open',open);
+  document.getElementById('shade').classList.toggle('show',open);
+}
+
+function checkout() {
+  if (!Object.keys(cart).length) {
+    toast('Your cart is empty');
+    return;
+  }
+  toast('Thanks! Checkout is ready to connect to a payment provider.');
+}
+
+let toastTimer;
+function toast(message) {
+  const element = document.getElementById('toast');
+  element.textContent = message;
+  element.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => element.classList.remove('show'),2600);
+}
+</script>
+</body>
+</html>
